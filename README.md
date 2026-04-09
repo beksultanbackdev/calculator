@@ -113,6 +113,53 @@ GET /evaluate?expression=8+2-3
 
 ## Running the Application
 
+### Option 1: Using Docker (Recommended)
+
+**Prerequisites:**
+- Docker installed on your system
+- Docker Compose (optional, but recommended)
+
+**Quick Start with Docker Compose:**
+```bash
+# Clone the repository
+git clone https://github.com/beksultanbackdev/calculator.git
+cd calculator
+
+# Run the application
+docker-compose up -d
+```
+
+**Manual Docker Commands:**
+```bash
+# Build the Docker image
+docker build -t calculator-app .
+
+# Run the container
+docker run -d -p 8080:8080 --name calculator calculator-app
+```
+
+**Access the application:**
+- Web Interface: http://localhost:8080
+- API: http://localhost:8080/api/v1/calculations
+- H2 Console: http://localhost:8080/h2-console
+
+**Docker Commands:**
+```bash
+# View logs
+docker-compose logs -f calculator-app
+
+# Stop the application
+docker-compose down
+
+# Rebuild and restart
+docker-compose up --build -d
+
+# Check container status
+docker-compose ps
+```
+
+### Option 2: Using Maven
+
 1. **Build the project:**
 ```bash
 mvn clean install
@@ -124,6 +171,7 @@ mvn spring-boot:run
 ```
 
 3. **Access the application:**
+- Web Interface: http://localhost:8080
 - API: http://localhost:8080/api/v1/calculations
 - H2 Console: http://localhost:8080/h2-console
 
