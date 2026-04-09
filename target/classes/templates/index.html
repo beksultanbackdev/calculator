@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator - Spring Boot App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .calculator-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .result-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        .calculation-item {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .calculation-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        .expression {
+            font-size: 1.1rem;
+            color: #333;
+            font-weight: 500;
+        }
+        .result {
+            font-size: 1.3rem;
+            color: #667eea;
+            font-weight: bold;
+        }
+        .timestamp {
+            font-size: 0.8rem;
+            color: #999;
+        }
+        .btn-calculate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .alert {
+            border-radius: 12px;
+            border: none;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .header-title {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+        }
+        .stats-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="calculator-container p-4">
+                    <!-- Header -->
+                    <div class="text-center mb-4">
+                        <h1 class="header-title display-4 mb-3">
+                            <i class="fas fa-calculator me-2"></i>Calculator
+                        </h1>
+                        <p class="text-muted">Calculate mathematical expressions and save history</p>
+                    </div>
+
+                    <!-- Alerts -->
+                    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span th:text="${success}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    
+                    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <span th:text="${error}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- Last Calculation Display -->
+                    <div th:if="${lastCalculation}" class="result-display mb-4">
+                        <div>
+                            <div class="mb-2" th:text="${lastCalculation.expression}"></div>
+                            <div class="fs-1">= <span th:text="${lastCalculation.result}"></span></div>
+                        </div>
+                    </div>
+
+                    <!-- Calculator Form -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body">
+                            <form action="/calculate" method="post" class="row g-3">
+                                <div class="col-md-9">
+                                    <label for="expression" class="form-label fw-bold">
+                                        <i class="fas fa-square-root-alt me-2"></i>Expression
+                                    </label>
+                                    <input type="text" 
+                                           class="form-control form-control-lg" 
+                                           id="expression" 
+                                           name="expression" 
+                                           placeholder="Enter expression (e.g., 8 + 2 - 3)"
+                                           th:value="${lastCalculation?.expression}"
+                                           required>
+                                    <div class="form-text">Supports: +, -, *, / and parentheses</div>
+                                </div>
+                                <div class="col-md-3 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-calculate btn-lg w-100">
+                                        <i class="fas fa-equals me-2"></i>Calculate
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Statistics -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="stats-card">
+                                <h5><i class="fas fa-chart-bar me-2"></i>Statistics</h5>
+                                <h3 th:text="${totalCalculations}">0</h3>
+                                <small>Total Calculations</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Clear All Button -->
+                    <div class="text-end mb-3" th:if="${totalCalculations > 0}">
+                        <a href="/clear" class="btn btn-outline-danger btn-sm" 
+                           onclick="return confirm('Are you sure you want to clear all calculations?')">
+                            <i class="fas fa-trash-alt me-2"></i>Clear All
+                        </a>
+                    </div>
+
+                    <!-- Calculations History -->
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="mb-0">
+                                <i class="fas fa-history me-2"></i>
+                                Calculation History
+                                <span class="badge bg-primary ms-2" th:text="${calculations != null ? calculations.size() : 0}">0</span>
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div th:if="${calculations == null or calculations.empty}" class="text-center py-5">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                <p class="text-muted mb-0">
+                                    No calculations yet. Start calculating!
+                                </p>
+                            </div>
+                            
+                            <div th:unless="${calculations == null or calculations.empty}">
+                                <div th:each="calculation : ${calculations}" class="calculation-item">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <div class="expression" th:text="${calculation.expression}"></div>
+                                            <div class="result">
+                                                = <span th:text="${calculation.result}"></span>
+                                            </div>
+                                            <div class="timestamp">
+                                                <i class="far fa-clock me-1"></i>
+                                                <span th:text="${#temporals.format(calculation.createdAt, 'MMM dd, yyyy HH:mm')}"></span>
+                                            </div>
+                                        </div>
+                                        <div class="ms-3">
+                                            <a th:href="'/edit/' + ${calculation.id}" 
+                                               class="btn btn-outline-primary btn-sm me-2"
+                                               title="Edit calculation">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a th:href="'/delete/' + ${calculation.id}" 
+                                               class="btn btn-outline-danger btn-sm"
+                                               onclick="return confirm('Delete this calculation?')">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- API Documentation Link -->
+                    <div class="text-center mt-4">
+                        <small class="text-muted">
+                            <i class="fas fa-code me-1"></i>
+                            REST API available at <code>/api/v1/calculations</code>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Auto-focus on expression input
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('expression').focus();
+        });
+
+        // Clear alerts after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

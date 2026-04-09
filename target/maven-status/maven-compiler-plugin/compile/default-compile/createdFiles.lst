@@ -1,0 +1,9 @@
+com\example\calculator\dto\CalculationRequest.class
+com\example\calculator\controller\WebController.class
+com\example\calculator\exception\GlobalExceptionHandler.class
+com\example\calculator\service\CalculationService.class
+com\example\calculator\repository\CalculationRepository.class
+com\example\calculator\entity\Calculation.class
+com\example\calculator\config\JsonConfig.class
+com\example\calculator\controller\CalculationController.class
+com\example\calculator\CalculatorApplication.class
